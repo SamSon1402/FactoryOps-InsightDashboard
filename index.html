@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FactoryOps-InsightDashboard | Pelico Solution Engineering</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --p-blue: #2563eb;
+            --p-indigo: #4f46e5;
+            --p-cyan: #0891b2;
+            --p-teal: #0d9488;
+            --p-green: #16a34a;
+            --p-amber: #d97706;
+            --p-red: #dc2626;
+            --p-purple: #7c3aed;
+            --grad: linear-gradient(135deg, #2563eb 0%, #0891b2 50%, #0d9488 100%);
+            --bg: #020617;
+            --bg-card: #0b1121;
+            --bg-el: #111c30;
+            --bg-hover: #182642;
+            --text: #f1f5f9;
+            --text2: #94a3b8;
+            --text3: #64748b;
+            --border: #1e293b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse at 5% 95%, rgba(37,99,235,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 95% 5%, rgba(8,145,178,0.08) 0%, transparent 50%);
+        }
+
+        .header {
+            background: rgba(2,6,23,0.88);
+            border-bottom: 1px solid var(--border);
+            padding: 0.6rem 2rem;
+            position: sticky; top: 0; z-index: 100;
+            backdrop-filter: blur(24px);
+        }
+
+        .header-inner {
+            max-width: 1800px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .logo { display: flex; align-items: center; gap: 0.75rem; }
+
+        .logo-icon {
+            width: 42px; height: 42px;
+            background: var(--grad); border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 0 20px rgba(37,99,235,0.3);
+        }
+
+        .logo-text {
+            font-size: 1.35rem; font-weight: 800;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-sub {
+            font-size: 0.56rem; color: var(--text3);
+            text-transform: uppercase; letter-spacing: 3px;
+        }
+
+        .badges { display: flex; gap: 0.4rem; }
+
+        .badge {
+            background: var(--bg-card); border: 1px solid var(--border);
+            padding: 0.3rem 0.6rem; border-radius: 6px;
+            font-size: 0.62rem; color: var(--text2);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .badge.live {
+            background: rgba(22,163,74,0.12);
+            border-color: var(--p-green); color: var(--p-green);
+        }
+
+        .badge.live::before {
+            content: ''; display: inline-block;
+            width: 6px; height: 6px;
+            background: var(--p-green); border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+
+        .main { max-width: 1800px; margin: 0 auto; padding: 1.5rem 2rem; }
+
+        .hero { text-align: center; margin-bottom: 1.25rem; }
+
+        .hero h1 {
+            font-size: 2.2rem; font-weight: 800;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p { color: var(--text2); font-size: 0.95rem; }
+
+        /* Top KPI Strip */
+        .kpi-strip {
+            display: grid; grid-template-columns: repeat(5, 1fr);
+            gap: 0.75rem; margin-bottom: 1.25rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1rem;
+            position: relative; overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .kpi-card:hover {
+            border-color: var(--p-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(37,99,235,0.1);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+
+        .kpi-card.blue::before { background: var(--p-blue); }
+        .kpi-card.green::before { background: var(--p-green); }
+        .kpi-card.amber::before { background: var(--p-amber); }
+        .kpi-card.red::before { background: var(--p-red); }
+        .kpi-card.purple::before { background: var(--p-purple); }
+
+        .kpi-top {
+            display: flex; justify-content: space-between; align-items: start;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem;
+        }
+
+        .kpi-icon.blue { background: rgba(37,99,235,0.15); }
+        .kpi-icon.green { background: rgba(22,163,74,0.15); }
+        .kpi-icon.amber { background: rgba(217,119,6,0.15); }
+        .kpi-icon.red { background: rgba(220,38,38,0.15); }
+        .kpi-icon.purple { background: rgba(124,58,237,0.15); }
+
+        .kpi-trend {
+            font-size: 0.65rem; font-weight: 600;
+            font-family: 'IBM Plex Mono', monospace;
+            padding: 0.12rem 0.4rem; border-radius: 4px;
+        }
+
+        .kpi-trend.up { background: rgba(22,163,74,0.15); color: var(--p-green); }
+        .kpi-trend.down { background: rgba(220,38,38,0.15); color: var(--p-red); }
+        .kpi-trend.flat { background: rgba(100,116,139,0.15); color: var(--text3); }
+
+        .kpi-value {
+            font-size: 1.6rem; font-weight: 800;
+            font-family: 'IBM Plex Mono', monospace;
+            margin-bottom: 0.15rem;
+        }
+
+        .kpi-label {
+            font-size: 0.68rem; color: var(--text3);
+            font-weight: 500;
+        }
+
+        /* Main Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr 350px;
+            gap: 1rem;
+        }
+
+        @media (max-width: 1400px) { .dashboard { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 900px) { .dashboard { grid-template-columns: 1fr; } .kpi-strip { grid-template-columns: repeat(2,1fr); } }
+
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 14px; overflow: hidden;
+        }
+
+        .card-hd {
+            padding: 0.85rem 1.15rem; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .card-t {
+            font-size: 0.85rem; font-weight: 700;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        .card-bd { padding: 1.15rem; }
+
+        /* Plant Filter */
+        .filter-bar {
+            display: flex; gap: 0.4rem; margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.4rem 0.75rem;
+            background: var(--bg-el); border: 1px solid var(--border);
+            border-radius: 6px; color: var(--text2);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.7rem; font-weight: 600;
+            cursor: pointer; transition: all 0.3s;
+        }
+
+        .filter-btn:hover { border-color: var(--p-blue); }
+
+        .filter-btn.active {
+            border-color: var(--p-blue);
+            background: rgba(37,99,235,0.15);
+            color: var(--p-blue);
+        }
+
+        /* Chart Canvas */
+        .chart-area {
+            background: var(--bg); border-radius: 10px;
+            padding: 1rem;
+            min-height: 200px;
+            position: relative;
+        }
+
+        .bar-chart {
+            display: flex; align-items: flex-end;
+            gap: 6px; height: 160px;
+            padding-bottom: 20px;
+        }
+
+        .bar-group {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; gap: 4px; position: relative;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .bar {
+            width: 100%;
+            border-radius: 4px 4px 0 0;
+            transition: height 0.8s cubic-bezier(0.4,0,0.2,1);
+            cursor: pointer;
+            position: relative;
+            min-width: 12px;
+        }
+
+        .bar:hover { opacity: 0.8; }
+
+        .bar.blue { background: var(--p-blue); }
+        .bar.green { background: var(--p-green); }
+        .bar.amber { background: var(--p-amber); }
+        .bar.red { background: var(--p-red); }
+        .bar.purple { background: var(--p-purple); }
+        .bar.cyan { background: var(--p-cyan); }
+
+        .bar-label {
+            font-size: 0.55rem; color: var(--text3);
+            font-family: 'IBM Plex Mono', monospace;
+            position: absolute; bottom: -18px;
+            white-space: nowrap;
+        }
+
+        .bar-value {
+            font-size: 0.55rem; font-weight: 600;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--text2);
+        }
+
+        /* Shortage Table */
+        .data-table {
+            width: 100%; border-collapse: collapse;
+        }
+
+        .data-table th {
+            text-align: left; padding: 0.5rem 0.6rem;
+            font-size: 0.6rem; color: var(--text3);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .data-table td {
+            padding: 0.5rem 0.6rem; font-size: 0.72rem;
+            border-bottom: 1px solid rgba(30,41,59,0.4);
+        }
+
+        .data-table tr { transition: background 0.2s; }
+        .data-table tr:hover td { background: rgba(37,99,235,0.04); }
+
+        .severity-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            display: inline-block; margin-right: 6px;
+        }
+
+        .severity-dot.critical { background: var(--p-red); box-shadow: 0 0 6px rgba(220,38,38,0.4); }
+        .severity-dot.high { background: var(--p-amber); }
+        .severity-dot.medium { background: var(--p-cyan); }
+
+        .tag {
+            display: inline-block; padding: 0.1rem 0.35rem;
+            border-radius: 4px; font-size: 0.6rem;
+            font-family: 'IBM Plex Mono', monospace; font-weight: 600;
+        }
+
+        .tag.red { background: rgba(220,38,38,0.15); color: var(--p-red); }
+        .tag.amber { background: rgba(217,119,6,0.15); color: var(--p-amber); }
+        .tag.green { background: rgba(22,163,74,0.15); color: var(--p-green); }
+
+        /* Supplier Performance */
+        .supplier-list { max-height: 280px; overflow-y: auto; }
+
+        .supplier-item {
+            display: flex; align-items: center; gap: 0.6rem;
+            padding: 0.6rem; background: var(--bg-el);
+            border-radius: 8px; margin-bottom: 0.4rem;
+            transition: all 0.2s;
+        }
+
+        .supplier-item:hover { background: var(--bg-hover); }
+
+        .sup-rank {
+            width: 24px; height: 24px;
+            border-radius: 6px; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 0.65rem; font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+            flex-shrink: 0;
+        }
+
+        .sup-rank.top { background: rgba(22,163,74,0.2); color: var(--p-green); }
+        .sup-rank.mid { background: rgba(217,119,6,0.2); color: var(--p-amber); }
+        .sup-rank.low { background: rgba(220,38,38,0.2); color: var(--p-red); }
+
+        .sup-info { flex: 1; }
+        .sup-name { font-size: 0.75rem; font-weight: 600; }
+        .sup-meta { font-size: 0.6rem; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
+
+        .sup-score {
+            font-size: 0.85rem; font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .sup-score.green { color: var(--p-green); }
+        .sup-score.amber { color: var(--p-amber); }
+        .sup-score.red { color: var(--p-red); }
+
+        .sup-bar {
+            width: 60px; height: 6px;
+            background: var(--bg); border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .sup-fill {
+            height: 100%; border-radius: 3px;
+            transition: width 0.8s;
+        }
+
+        .sup-fill.green { background: var(--p-green); }
+        .sup-fill.amber { background: var(--p-amber); }
+        .sup-fill.red { background: var(--p-red); }
+
+        /* Backlog Aging */
+        .aging-bars {
+            display: flex; align-items: flex-end;
+            gap: 10px; height: 120px;
+            padding: 0.5rem 0;
+        }
+
+        .aging-col {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; height: 100%;
+            justify-content: flex-end; gap: 4px;
+        }
+
+        .aging-bar {
+            width: 100%; border-radius: 4px 4px 0 0;
+            transition: height 0.8s; cursor: pointer;
+        }
+
+        .aging-label {
+            font-size: 0.58rem; color: var(--text3);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .aging-count {
+            font-size: 0.65rem; font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 1.5rem; right: 1.5rem;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 10px; padding: 0.8rem 1.15rem;
+            display: flex; align-items: center; gap: 0.6rem;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+            transform: translateY(80px); opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            z-index: 1000;
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">📊</div>
+                <div>
+                    <div class="logo-text">FactoryOps-InsightDashboard</div>
+                    <div class="logo-sub">Pelico Solution Engineering Demo</div>
+                </div>
+            </div>
+            <div class="badges">
+                <span class="badge live">Live Data</span>
+                <span class="badge">Multi-Plant</span>
+                <span class="badge">SAP + Oracle</span>
+                <span class="badge">ERP Analytics</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="hero">
+            <h1>📊 Factory Operations Intelligence</h1>
+            <p>Real-time KPIs from ERP data — shortages, delivery, supplier health & backlog aging across plants</p>
+        </div>
+
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterPlant('all',this)">🌐 All Plants</button>
+            <button class="filter-btn" onclick="filterPlant('toulouse',this)">🇫🇷 Toulouse</button>
+            <button class="filter-btn" onclick="filterPlant('hamburg',this)">🇩🇪 Hamburg</button>
+            <button class="filter-btn" onclick="filterPlant('tianjin',this)">🇨🇳 Tianjin</button>
+            <button class="filter-btn" onclick="filterPlant('mobile',this)">🇺🇸 Mobile, AL</button>
+            <button class="filter-btn" onclick="filterPlant('broughton',this)">🇬🇧 Broughton</button>
+        </div>
+
+        <div class="kpi-strip" id="kpiStrip">
+            <div class="kpi-card blue">
+                <div class="kpi-top">
+                    <div class="kpi-icon blue">📦</div>
+                    <span class="kpi-trend up" id="kpi-t1">↑ 3.2%</span>
+                </div>
+                <div class="kpi-value" id="kpi-v1">94.7%</div>
+                <div class="kpi-label">On-Time Delivery</div>
+            </div>
+            <div class="kpi-card red">
+                <div class="kpi-top">
+                    <div class="kpi-icon red">⚠️</div>
+                    <span class="kpi-trend down" id="kpi-t2">↑ 12%</span>
+                </div>
+                <div class="kpi-value" id="kpi-v2">127</div>
+                <div class="kpi-label">Active Shortages</div>
+            </div>
+            <div class="kpi-card green">
+                <div class="kpi-top">
+                    <div class="kpi-icon green">✅</div>
+                    <span class="kpi-trend up" id="kpi-t3">↑ 5.1%</span>
+                </div>
+                <div class="kpi-value" id="kpi-v3">87.3%</div>
+                <div class="kpi-label">Material Coverage</div>
+            </div>
+            <div class="kpi-card amber">
+                <div class="kpi-top">
+                    <div class="kpi-icon amber">⏱️</div>
+                    <span class="kpi-trend down" id="kpi-t4">↑ 0.8d</span>
+                </div>
+                <div class="kpi-value" id="kpi-v4">4.2d</div>
+                <div class="kpi-label">Avg Lead Time Dev.</div>
+            </div>
+            <div class="kpi-card purple">
+                <div class="kpi-top">
+                    <div class="kpi-icon purple">🏭</div>
+                    <span class="kpi-trend flat" id="kpi-t5">— 0%</span>
+                </div>
+                <div class="kpi-value" id="kpi-v5">5</div>
+                <div class="kpi-label">Plants Connected</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-hd">
+                    <h3 class="card-t">📈 Shortage Trend (12 Weeks)</h3>
+                    <span style="font-size:0.6rem;color:var(--text3);font-family:'IBM Plex Mono',monospace" id="chartPeriod">W14–W25 2026</span>
+                </div>
+                <div class="card-bd">
+                    <div class="chart-area">
+                        <div class="bar-chart" id="shortageChart"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-hd">
+                    <h3 class="card-t">⚠️ Top Shortages</h3>
+                    <span style="font-size:0.6rem;color:var(--text3)" id="shortageCount">8 active</span>
+                </div>
+                <div class="card-bd" style="padding:0">
+                    <table class="data-table" id="shortageTable">
+                        <thead>
+                            <tr><th>Part</th><th>Plant</th><th>Impact</th><th>Status</th></tr>
+                        </thead>
+                        <tbody id="shortageBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-hd">
+                    <h3 class="card-t">🏢 Supplier Health</h3>
+                </div>
+                <div class="card-bd">
+                    <div class="supplier-list" id="supplierList"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-hd">
+                    <h3 class="card-t">📊 Backlog Aging</h3>
+                </div>
+                <div class="card-bd">
+                    <div class="chart-area">
+                        <div class="aging-bars" id="agingChart"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-hd">
+                    <h3 class="card-t">📦 OTD by Plant</h3>
+                </div>
+                <div class="card-bd">
+                    <div class="chart-area">
+                        <div class="bar-chart" id="otdChart"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-hd">
+                    <h3 class="card-t">🔄 Live Activity</h3>
+                    <span style="font-size:0.6rem;color:var(--text3)" id="activityCount">0 events</span>
+                </div>
+                <div class="card-bd">
+                    <div class="supplier-list" id="activityList"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="toast" id="toast">
+        <span id="tIcon">📊</span>
+        <div>
+            <div style="font-size:0.8rem;font-weight:600" id="tTitle">Dashboard</div>
+            <div style="font-size:0.65rem;color:var(--text3)" id="tMsg">Loaded</div>
+        </div>
+    </div>
+
+    <script>
+        const plantData = {
+            all: { otd: 94.7, shortages: 127, coverage: 87.3, leadDev: 4.2, plants: 5 },
+            toulouse: { otd: 96.1, shortages: 28, coverage: 91.2, leadDev: 3.1, plants: 1 },
+            hamburg: { otd: 93.4, shortages: 35, coverage: 85.6, leadDev: 5.0, plants: 1 },
+            tianjin: { otd: 92.8, shortages: 31, coverage: 84.1, leadDev: 4.8, plants: 1 },
+            mobile: { otd: 95.9, shortages: 18, coverage: 90.7, leadDev: 3.5, plants: 1 },
+            broughton: { otd: 94.2, shortages: 15, coverage: 88.9, leadDev: 4.0, plants: 1 },
+        };
+
+        const shortageData = [
+            { part: 'Titanium Bolt M12', pn: 'PN-TI-M12', plant: 'Toulouse', impact: 'Critical', wo: 12, status: 'red' },
+            { part: 'Hydraulic Seal Kit', pn: 'PN-HS-440', plant: 'Hamburg', impact: 'Critical', wo: 8, status: 'red' },
+            { part: 'Avionics Connector', pn: 'PN-AV-C21', plant: 'Tianjin', impact: 'High', wo: 6, status: 'amber' },
+            { part: 'Carbon Fiber Panel', pn: 'PN-CF-P90', plant: 'Broughton', impact: 'High', wo: 5, status: 'amber' },
+            { part: 'Actuator Motor', pn: 'PN-AM-310', plant: 'Mobile', impact: 'High', wo: 4, status: 'amber' },
+            { part: 'Landing Gear Pin', pn: 'PN-LG-P55', plant: 'Toulouse', impact: 'Medium', wo: 3, status: 'green' },
+            { part: 'Window Frame Gasket', pn: 'PN-WF-G12', plant: 'Hamburg', impact: 'Medium', wo: 2, status: 'green' },
+            { part: 'Wire Harness B7', pn: 'PN-WH-B07', plant: 'Tianjin', impact: 'Medium', wo: 2, status: 'green' },
+        ];
+
+        const supplierData = [
+            { name: 'Safran Nacelles', cat: 'Aerostructures', score: 97, trend: 'up' },
+            { name: 'Collins Aerospace', cat: 'Avionics', score: 94, trend: 'up' },
+            { name: 'Liebherr Aerospace', cat: 'Systems', score: 91, trend: 'flat' },
+            { name: 'SKF Aerospace', cat: 'Bearings', score: 88, trend: 'down' },
+            { name: 'Hexcel Corp', cat: 'Composites', score: 85, trend: 'down' },
+            { name: 'Spirit AeroSystems', cat: 'Fuselage', score: 79, trend: 'down' },
+            { name: 'Kaman Aerospace', cat: 'Structures', score: 76, trend: 'down' },
+            { name: 'Ducommun Inc', cat: 'Electronics', score: 72, trend: 'down' },
+        ];
+
+        const agingData = [
+            { label: '0-7d', count: 42, color: 'var(--p-green)' },
+            { label: '7-14d', count: 31, color: 'var(--p-cyan)' },
+            { label: '14-30d', count: 25, color: 'var(--p-blue)' },
+            { label: '30-60d', count: 18, color: 'var(--p-amber)' },
+            { label: '60-90d', count: 8, color: 'var(--p-red)' },
+            { label: '90d+', count: 3, color: 'var(--p-red)' },
+        ];
+
+        let currentPlant = 'all';
+        let activityEntries = [];
+
+        function init() {
+            renderShortageChart();
+            renderShortageTable();
+            renderSupplierList();
+            renderAgingChart();
+            renderOTDChart();
+            startLiveActivity();
+            showToast('📊', 'Dashboard Loaded', 'Showing data for all plants');
+        }
+
+        function renderShortageChart() {
+            const chart = document.getElementById('shortageChart');
+            const weeks = [];
+            for (let i = 14; i <= 25; i++) weeks.push(`W${i}`);
+
+            const data = weeks.map(() => Math.floor(Math.random() * 60) + 80);
+            const max = Math.max(...data);
+
+            chart.innerHTML = weeks.map((w, i) => {
+                const h = (data[i] / max) * 130;
+                const color = data[i] > 120 ? 'red' : data[i] > 100 ? 'amber' : 'green';
+                return `
+                    <div class="bar-group">
+                        <div class="bar-value">${data[i]}</div>
+                        <div class="bar ${color}" style="height:${h}px"></div>
+                        <span class="bar-label">${w}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderShortageTable() {
+            const body = document.getElementById('shortageBody');
+            const filtered = currentPlant === 'all' ? shortageData :
+                shortageData.filter(s => s.plant.toLowerCase() === currentPlant);
+
+            body.innerHTML = filtered.map(s => {
+                const sevClass = s.impact === 'Critical' ? 'critical' : s.impact === 'High' ? 'high' : 'medium';
+                return `
+                    <tr>
+                        <td>
+                            <div style="font-weight:600;font-size:0.72rem">${s.part}</div>
+                            <div style="font-size:0.58rem;color:var(--text3);font-family:'IBM Plex Mono',monospace">${s.pn}</div>
+                        </td>
+                        <td style="font-size:0.7rem">${s.plant}</td>
+                        <td><span class="severity-dot ${sevClass}"></span>${s.wo} WOs</td>
+                        <td><span class="tag ${s.status}">${s.impact}</span></td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('shortageCount').textContent = `${filtered.length} active`;
+        }
+
+        function renderSupplierList() {
+            const list = document.getElementById('supplierList');
+            list.innerHTML = supplierData.map((s, i) => {
+                const rank = s.score >= 90 ? 'top' : s.score >= 80 ? 'mid' : 'low';
+                const color = s.score >= 90 ? 'green' : s.score >= 80 ? 'amber' : 'red';
+                return `
+                    <div class="supplier-item">
+                        <div class="sup-rank ${rank}">${i + 1}</div>
+                        <div class="sup-info">
+                            <div class="sup-name">${s.name}</div>
+                            <div class="sup-meta">${s.cat}</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+                            <div class="sup-score ${color}">${s.score}%</div>
+                            <div class="sup-bar"><div class="sup-fill ${color}" style="width:${s.score}%"></div></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAgingChart() {
+            const chart = document.getElementById('agingChart');
+            const max = Math.max(...agingData.map(a => a.count));
+
+            chart.innerHTML = agingData.map(a => {
+                const h = (a.count / max) * 90;
+                return `
+                    <div class="aging-col">
+                        <div class="aging-count">${a.count}</div>
+                        <div class="aging-bar" style="height:${h}px;background:${a.color}"></div>
+                        <div class="aging-label">${a.label}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderOTDChart() {
+            const chart = document.getElementById('otdChart');
+            const plants = [
+                { name: 'TLS', otd: 96.1 },
+                { name: 'HAM', otd: 93.4 },
+                { name: 'TJN', otd: 92.8 },
+                { name: 'MOB', otd: 95.9 },
+                { name: 'BRT', otd: 94.2 },
+            ];
+
+            chart.innerHTML = plants.map(p => {
+                const h = ((p.otd - 85) / 15) * 130;
+                const color = p.otd >= 95 ? 'green' : p.otd >= 93 ? 'blue' : 'amber';
+                return `
+                    <div class="bar-group">
+                        <div class="bar-value">${p.otd}%</div>
+                        <div class="bar ${color}" style="height:${h}px"></div>
+                        <span class="bar-label">${p.name}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterPlant(plant, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentPlant = plant;
+
+            const d = plantData[plant];
+            document.getElementById('kpi-v1').textContent = d.otd + '%';
+            document.getElementById('kpi-v2').textContent = d.shortages;
+            document.getElementById('kpi-v3').textContent = d.coverage + '%';
+            document.getElementById('kpi-v4').textContent = d.leadDev + 'd';
+            document.getElementById('kpi-v5').textContent = d.plants;
+
+            renderShortageTable();
+            showToast('🌐', 'Plant Filter', `Showing: ${plant === 'all' ? 'All Plants' : plant.charAt(0).toUpperCase() + plant.slice(1)}`);
+        }
+
+        function startLiveActivity() {
+            const activities = [
+                { icon: '📥', text: 'SAP extract completed — 12,450 rows from EKPO', meta: 'Toulouse • Just now' },
+                { icon: '⚠️', text: 'New shortage detected: Landing Gear Actuator', meta: 'Hamburg • Critical' },
+                { icon: '✅', text: 'Shortage resolved: Rivet Set A340 batch cleared QC', meta: 'Broughton • Resolved' },
+                { icon: '🔄', text: 'Oracle EBS sync — 8,210 WIP records updated', meta: 'Tianjin • Sync' },
+                { icon: '📊', text: 'Supplier scorecard refreshed — 3 downgrades', meta: 'All Plants • Monthly' },
+                { icon: '🚨', text: 'SLA breach risk: Hydraulic System delivery +5d', meta: 'Mobile • Escalated' },
+                { icon: '📦', text: 'Material coverage improved to 89.1% (+1.8%)', meta: 'Toulouse • Coverage' },
+                { icon: '⏱️', text: 'Avg lead time deviation reduced by 0.3 days', meta: 'Hamburg • Improvement' },
+            ];
+
+            const list = document.getElementById('activityList');
+
+            function addActivity() {
+                const a = activities[Math.floor(Math.random() * activities.length)];
+                const el = document.createElement('div');
+                el.className = 'supplier-item';
+                el.style.animation = 'none';
+                el.offsetHeight; // trigger reflow
+                el.style.animation = 'fadeSlide 0.3s ease';
+                el.innerHTML = `
+                    <div class="sup-rank top" style="font-size:1rem;background:transparent">${a.icon}</div>
+                    <div class="sup-info">
+                        <div class="sup-name" style="font-size:0.72rem">${a.text}</div>
+                        <div class="sup-meta">${a.meta}</div>
+                    </div>
+                `;
+
+                list.insertBefore(el, list.firstChild);
+                activityEntries.push(el);
+
+                if (activityEntries.length > 15) {
+                    const removed = activityEntries.shift();
+                    removed.remove();
+                }
+
+                document.getElementById('activityCount').textContent = `${activityEntries.length} events`;
+            }
+
+            // Add initial activities
+            for (let i = 0; i < 4; i++) {
+                setTimeout(addActivity, i * 300);
+            }
+
+            // Live updates
+            setInterval(addActivity, 4000);
+
+            // Animate KPI updates
+            setInterval(() => {
+                const d = plantData[currentPlant];
+                const variation = (Math.random() - 0.5) * 0.6;
+                document.getElementById('kpi-v1').textContent = (d.otd + variation).toFixed(1) + '%';
+            }, 5000);
+        }
+
+        function showToast(icon, title, msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('tIcon').textContent = icon;
+            document.getElementById('tTitle').textContent = title;
+            document.getElementById('tMsg').textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // Add fadeSlide animation
+        const style = document.createElement('style');
+        style.textContent = `@keyframes fadeSlide { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }`;
+        document.head.appendChild(style);
+
+        init();
+    </script>
+</body>
+</html>
